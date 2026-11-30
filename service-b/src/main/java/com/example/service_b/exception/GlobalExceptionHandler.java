@@ -22,4 +22,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleMessageMarshallingException(MessageMarshallingException exception){
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(exception.getMessage());
     }
+
+    @ExceptionHandler(XmlSchemaValidationException.class)
+    public ResponseEntity<String> handleXmlSchemaValidationException(XmlSchemaValidationException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(exception.getMessage());
+    }
 }

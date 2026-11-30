@@ -2,7 +2,7 @@ package com.example.service_b.service;
 
 import com.example.service_b.exception.InvalidMessageException;
 import com.example.service_b.exception.MalformedXmlException;
-import com.example.service_b.model.Message;
+import com.example.service_b.generated.Message;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Unmarshaller;

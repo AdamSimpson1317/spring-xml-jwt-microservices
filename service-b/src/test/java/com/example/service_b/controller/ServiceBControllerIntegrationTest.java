@@ -114,4 +114,26 @@ class ServiceBControllerIntegrationTest {
                         correlationId
                 ));
     }
+
+    @Test
+    void shouldReturnBadRequestWhenXmlDoesNotMatchSchema() throws Exception {
+
+        String invalidXml = """
+            <message>
+                <wrongElement>Hello Service B</wrongElement>
+            </message>
+            """;
+
+        mockMvc.perform(post("/api/xml")
+                        .contentType("application/xml")
+                        .header(
+                                "X-Correlation-Id",
+                                "test-correlation-123"
+                        )
+                        .content(invalidXml))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(
+                        "XML does not match message schema"
+                ));
+    }
 }

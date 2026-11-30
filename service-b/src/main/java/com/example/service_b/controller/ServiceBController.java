@@ -1,7 +1,8 @@
 package com.example.service_b.controller;
 
-import com.example.service_b.model.Message;
+import com.example.service_b.generated.Message;
 import com.example.service_b.service.XmlMarshallingService;
+import com.example.service_b.service.XmlSchemaValidationService;
 import com.example.service_b.service.XmlUnmarshallingService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -15,10 +16,12 @@ public class ServiceBController {
 
     private final XmlUnmarshallingService xmlUnmarshallingService;
     private final XmlMarshallingService xmlMarshallingService;
+    private final XmlSchemaValidationService xmlSchemaValidationService;
 
-    public ServiceBController(XmlUnmarshallingService xmlUnmarshallingService, XmlMarshallingService xmlMarshallingService) {
+    public ServiceBController(XmlUnmarshallingService xmlUnmarshallingService, XmlMarshallingService xmlMarshallingService, XmlSchemaValidationService xmlSchemaValidationService) {
         this.xmlUnmarshallingService = xmlUnmarshallingService;
         this.xmlMarshallingService = xmlMarshallingService;
+        this.xmlSchemaValidationService = xmlSchemaValidationService;
     }
 
     @RequestMapping("/status")
@@ -35,6 +38,8 @@ public class ServiceBController {
             @RequestBody String xml, @RequestHeader("X-Correlation-Id") String correlationId){
 
         log.info("Processing XML message");
+
+        xmlSchemaValidationService.validate(xml);
 
         Message message = xmlUnmarshallingService.unmarshal(xml);
 
