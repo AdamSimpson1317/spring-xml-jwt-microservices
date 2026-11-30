@@ -19,9 +19,9 @@ class MessageServiceTest {
 
         XmlUnmarshallingService unmarshallingService = new XmlUnmarshallingService();
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
 
-        RetryService retryService = new RetryService(retryConfig);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         AtomicReference<String> correlationIdDuringCall = new AtomicReference<>();
 

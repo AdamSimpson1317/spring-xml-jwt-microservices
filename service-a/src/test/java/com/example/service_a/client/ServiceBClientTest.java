@@ -12,8 +12,8 @@ public class ServiceBClientTest {
     @Test
     void shouldBuildServiceBXmlEndpoint() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         ServiceBClient client =
                 new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);

@@ -21,8 +21,8 @@ public class ServiceBClientRetryTest {
     @Test
     void shouldThrowRetryableExceptionWhenServiceBIsUnavailable() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         ServiceBClient client =
                 new ServiceBClient("http://localhost:9999", retryService, HttpClient.newHttpClient(), 5000);
@@ -39,8 +39,8 @@ public class ServiceBClientRetryTest {
     @Test
     void shouldThrowRetryableExceptionWhenServiceBIsUnavailableForResponse() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         ServiceBClient client =
                 new ServiceBClient("http://localhost:9999", retryService, HttpClient.newHttpClient(), 5000);
@@ -92,9 +92,9 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryConfig retryConfig = new RetryConfig(3, 0);
+            RetryConfig retryConfig = new RetryConfig(3, 0, 0);
 
-            RetryService retryService = new RetryService(retryConfig);
+            RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
             ServiceBClient client =
                     new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
@@ -158,7 +158,7 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService = new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0, 0), ignored -> {}, delay -> delay);
 
             ServiceBClient client =
                     new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
@@ -202,7 +202,7 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService = new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0, 0), ignored -> {}, delay -> delay);
 
             ServiceBClient client =
                     new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
@@ -240,7 +240,7 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService = new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0, 0), ignored -> {}, delay -> delay);
 
             ServiceBClient client =
                     new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
@@ -287,7 +287,7 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService = new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0, 0), ignored -> {}, delay -> delay);
 
             HttpClientConfig httpClientConfig = new HttpClientConfig(1000);
 
@@ -327,7 +327,7 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService = new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0, 0), ignored -> {}, delay -> delay);
 
             ServiceBClient client =
                     new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);

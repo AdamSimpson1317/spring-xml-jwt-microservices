@@ -13,8 +13,8 @@ public class MessageServiceIntegrationTest {
     @Test
     void shouldSendMessageToServiceBAndReturnProcessedMessage() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         XmlMarshallingService marshallingService = new XmlMarshallingService();
 

@@ -15,9 +15,8 @@ public class ServiceBClientIntegrationTest {
     @Test
     void shouldSendXmlWithCorrelationIdToServiceB() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
-
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
         ServiceBClient client =
                 new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
 
@@ -37,8 +36,8 @@ public class ServiceBClientIntegrationTest {
     @Test
     void shouldReturnCorrelationIdFromServiceB() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         ServiceBClient client =
                 new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
@@ -59,8 +58,8 @@ public class ServiceBClientIntegrationTest {
     @Test
     void shouldCaptureJwtGeneratedByServiceB() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         ServiceBClient client =
                 new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
@@ -80,8 +79,8 @@ public class ServiceBClientIntegrationTest {
     @Test
     void shouldSendCapturedJwtBackToServiceB() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 0);
-        RetryService retryService = new RetryService(retryConfig);
+        RetryConfig retryConfig = new RetryConfig(3, 0, 0);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         ServiceBClient client =
                 new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);

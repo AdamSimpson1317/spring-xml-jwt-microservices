@@ -9,7 +9,7 @@ public class RetryConfigTest {
     @Test
     void shouldStoreRetryConfiguration() {
 
-        RetryConfig retryConfig = new RetryConfig(3, 2000);
+        RetryConfig retryConfig = new RetryConfig(3, 2000, 10000);
 
         assertEquals(3, retryConfig.getMaxAttempts());
         assertEquals(2000, retryConfig.getDelayMs());

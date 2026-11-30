@@ -11,9 +11,13 @@ import org.springframework.stereotype.Service;
 public class RetryService {
 
     private final RetryConfig retryConfig;
+    private final Sleeper sleeper;
+    private final JitterGenerator jitterGenerator;
 
-    public RetryService(RetryConfig retryConfig) {
+    public RetryService(RetryConfig retryConfig, Sleeper sleeper, JitterGenerator jitterGenerator) {
         this.retryConfig = retryConfig;
+        this.sleeper = sleeper;
+        this.jitterGenerator = jitterGenerator;
     }
 
     public <T> T execute(Callable<T> operation) {
@@ -33,7 +37,7 @@ public class RetryService {
                     throw new RetryExhaustedException("Operation failed after maximum retry attempts", exception);
                 }
 
-                waitBeforeRetry();
+                waitBeforeRetry(attempts);
 
             } catch (ServiceBClientException exception) {
 
@@ -48,10 +52,14 @@ public class RetryService {
         throw new IllegalStateException("Retry loop completed unexpectedly");
     }
 
-    private void waitBeforeRetry() {
+    private void waitBeforeRetry(int attempts) {
+
+        long backoffDelay = Math.min(retryConfig.getMaxDelayMs(), retryConfig.getDelayMs() * (1L << (attempts - 1)));
+
+        long delay = Math.min(retryConfig.getMaxDelayMs(), jitterGenerator.apply(backoffDelay));
 
         try {
-            Thread.sleep(retryConfig.getDelayMs());
+            sleeper.sleep(delay);
 
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
