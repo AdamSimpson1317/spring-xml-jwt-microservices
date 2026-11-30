@@ -4,6 +4,9 @@ import com.example.service_a.generated.Message;
 import com.example.service_a.service.MessageService;
 import com.example.service_a.service.XmlSchemaValidationService;
 import com.example.service_a.service.XmlUnmarshallingService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,6 +27,28 @@ public class ServiceAController {
         this.xmlSchemaValidationService = xmlSchemaValidationService;
     }
 
+    @Operation(
+            summary = "Process an XML message",
+            description = "Accepts an XML message, validates it against the XML schema, sends it to Service B for processing, and returns the processed XML response."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Message processed successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid XML message"
+            ),
+            @ApiResponse(
+                    responseCode = "502",
+                    description = "Error communicating with Service B"
+            ),
+            @ApiResponse(
+                    responseCode = "503",
+                    description = "Service B is temporarily unavailable"
+            )
+    })
     @PostMapping(
             value = "/message",
             consumes = MediaType.APPLICATION_XML_VALUE,
