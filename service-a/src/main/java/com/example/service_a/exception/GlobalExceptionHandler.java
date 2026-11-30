@@ -42,4 +42,13 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body("Service B is temporarily unavailable");
     }
+
+    @ExceptionHandler(XmlSchemaValidationException.class)
+    public ResponseEntity<String> handleXmlSchemaValidationException(
+            XmlSchemaValidationException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(exception.getMessage());
+    }
 }

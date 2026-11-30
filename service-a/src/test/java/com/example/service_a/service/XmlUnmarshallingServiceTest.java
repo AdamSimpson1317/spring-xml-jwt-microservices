@@ -1,6 +1,6 @@
 package com.example.service_a.service;
 
-import com.example.service_a.model.Message;
+import com.example.service_a.generated.Message;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -102,6 +102,32 @@
 				</executions>
 			</plugin>
 
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>jaxb2-maven-plugin</artifactId>
+				<version>4.3.0</version>
+
+				<executions>
+					<execution>
+						<id>generate-jaxb</id>
+
+						<goals>
+							<goal>xjc</goal>
+						</goals>
+					</execution>
+				</executions>
+
+				<configuration>
+					<sources>
+						<source>src/main/resources/xsd/message.xsd</source>
+					</sources>
+
+					<packageName>com.example.service_a.generated</packageName>
+
+					<clearOutputDir>false</clearOutputDir>
+				</configuration>
+			</plugin>
+
 		</plugins>
 	</build>
 

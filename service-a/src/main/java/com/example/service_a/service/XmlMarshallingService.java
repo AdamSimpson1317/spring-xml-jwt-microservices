@@ -1,7 +1,7 @@
 package com.example.service_a.service;
 
 import com.example.service_a.exception.MessageMarshallingException;
-import com.example.service_a.model.Message;
+import com.example.service_a.generated.Message;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;

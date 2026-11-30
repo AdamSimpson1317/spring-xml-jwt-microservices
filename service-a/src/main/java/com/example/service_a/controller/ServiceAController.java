@@ -1,7 +1,8 @@
 package com.example.service_a.controller;
 
-import com.example.service_a.model.Message;
+import com.example.service_a.generated.Message;
 import com.example.service_a.service.MessageService;
+import com.example.service_a.service.XmlSchemaValidationService;
 import com.example.service_a.service.XmlUnmarshallingService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,10 +16,12 @@ public class ServiceAController {
 
     private final MessageService messageService;
     private final XmlUnmarshallingService xmlUnmarshallingService;
+    private final XmlSchemaValidationService xmlSchemaValidationService;
 
-    public ServiceAController(MessageService messageService, XmlUnmarshallingService xmlUnmarshallingService) {
+    public ServiceAController(MessageService messageService, XmlUnmarshallingService xmlUnmarshallingService, XmlSchemaValidationService xmlSchemaValidationService) {
         this.messageService = messageService;
         this.xmlUnmarshallingService = xmlUnmarshallingService;
+        this.xmlSchemaValidationService = xmlSchemaValidationService;
     }
 
     @PostMapping(
@@ -27,6 +30,7 @@ public class ServiceAController {
             produces = MediaType.APPLICATION_XML_VALUE
     )
     public Message sendMessage(@RequestBody String xml){
+        xmlSchemaValidationService.validate(xml);
         Message message = xmlUnmarshallingService.unmarshal(xml);
         return messageService.sendMessage(message);
     }

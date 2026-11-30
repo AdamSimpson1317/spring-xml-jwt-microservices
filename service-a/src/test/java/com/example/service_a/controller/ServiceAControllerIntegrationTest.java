@@ -66,4 +66,22 @@ public class ServiceAControllerIntegrationTest {
             circuitBreaker.reset();
         }
     }
+
+    @Test
+    void shouldReturnBadRequestWhenXmlDoesNotMatchSchema() throws Exception {
+
+        String invalidXml = """
+            <message>
+                <wrongElement>Hello Service B</wrongElement>
+            </message>
+            """;
+
+        mockMvc.perform(post("/api/message")
+                        .contentType("application/xml")
+                        .content(invalidXml))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(
+                        "XML does not match message schema"
+                ));
+    }
 }

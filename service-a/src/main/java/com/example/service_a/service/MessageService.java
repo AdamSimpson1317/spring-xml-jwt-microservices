@@ -1,7 +1,7 @@
 package com.example.service_a.service;
 
 import com.example.service_a.client.ServiceBClient;
-import com.example.service_a.model.Message;
+import com.example.service_a.generated.Message;
 import org.springframework.stereotype.Service;
 
 import lombok.extern.slf4j.Slf4j;

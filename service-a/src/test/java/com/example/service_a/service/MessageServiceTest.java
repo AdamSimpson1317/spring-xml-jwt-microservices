@@ -2,7 +2,7 @@ package com.example.service_a.service;
 
 import com.example.service_a.client.ServiceBClient;
 import com.example.service_a.config.RetryConfig;
-import com.example.service_a.model.Message;
+import com.example.service_a.generated.Message;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 
