@@ -1,15 +1,15 @@
 package com.example.service_b.controller;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.hamcrest.Matchers.containsString;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -35,12 +35,11 @@ class ServiceBControllerIntegrationTest {
 
         mockMvc.perform(post("/api/xml")
                         .contentType("application/xml")
-                        .header("X-Correlation-ID", "test-correlation-123").
-                        content(xml))
+                        .header("X-Correlation-ID", "test-correlation-123")
+                        .content(xml))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/xml"))
-                .andExpect(content().string(
-                        containsString("<content>Processed: Hello Service B</content")));
+                .andExpect(content().string(containsString("<content>Processed: Hello Service B</content")));
     }
 
     @Test
@@ -57,6 +56,7 @@ class ServiceBControllerIntegrationTest {
                         .content(invalidXml))
                 .andExpect(status().isBadRequest());
     }
+
     @Test
     void shouldReturnBadRequestWhenContentIsMissing() throws Exception {
 
@@ -65,9 +65,7 @@ class ServiceBControllerIntegrationTest {
             <message>
             """;
 
-        mockMvc.perform(post("/api/xml")
-                        .contentType("application/xml")
-                        .content(xml))
+        mockMvc.perform(post("/api/xml").contentType("application/xml").content(xml))
                 .andExpect(status().isBadRequest());
     }
 
@@ -86,11 +84,7 @@ class ServiceBControllerIntegrationTest {
                         .content(xml))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/xml"))
-                .andExpect(content().string(
-                        containsString(
-                                "<content>Processed: Hello Service B</content>"
-                        )
-                ));
+                .andExpect(content().string(containsString("<content>Processed: Hello Service B</content>")));
     }
 
     @Test
@@ -109,10 +103,7 @@ class ServiceBControllerIntegrationTest {
                         .header("X-Correlation-ID", correlationId)
                         .content(xml))
                 .andExpect(status().isOk())
-                .andExpect(header().string(
-                        "X-Correlation-ID",
-                        correlationId
-                ));
+                .andExpect(header().string("X-Correlation-ID", correlationId));
     }
 
     @Test
@@ -126,14 +117,9 @@ class ServiceBControllerIntegrationTest {
 
         mockMvc.perform(post("/api/xml")
                         .contentType("application/xml")
-                        .header(
-                                "X-Correlation-Id",
-                                "test-correlation-123"
-                        )
+                        .header("X-Correlation-Id", "test-correlation-123")
                         .content(invalidXml))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string(
-                        "XML does not match message schema"
-                ));
+                .andExpect(content().string("XML does not match message schema"));
     }
 }

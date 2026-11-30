@@ -1,11 +1,11 @@
 package com.example.service_b.service;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.example.service_b.exception.MessageMarshallingException;
 import com.example.service_b.generated.Message;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class XmlMarshallingServiceTest {
 
@@ -28,9 +28,6 @@ class XmlMarshallingServiceTest {
 
         XmlMarshallingService service = new XmlMarshallingService();
 
-        assertThrows(
-                MessageMarshallingException.class,
-                () -> service.marshal(null)
-        );
+        assertThrows(MessageMarshallingException.class, () -> service.marshal(null));
     }
 }

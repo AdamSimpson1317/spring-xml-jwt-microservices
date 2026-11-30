@@ -1,15 +1,15 @@
 package com.example.service_b.controller;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.example.service_b.service.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -32,11 +32,8 @@ public class ServiceBJwtIntegrationTest {
                         .header("X-Correlation-ID", "test-correlation-123")
                         .content(xml))
                 .andExpect(status().isOk())
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString(
-                                "<content>Processed: Hello Service B</content>"
-                        )
-                ));
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString("<content>Processed: Hello Service B</content>")));
     }
 
     @Test
@@ -59,8 +56,7 @@ public class ServiceBJwtIntegrationTest {
     @Test
     void shouldProcessRequestWithValidJwt() throws Exception {
 
-        JwtService jwtService =
-                new JwtService("this-is-a-development-secret-key-12345",3600000);
+        JwtService jwtService = new JwtService("this-is-a-development-secret-key-12345", 3600000);
 
         String token = jwtService.generateToken();
 
@@ -76,15 +72,9 @@ public class ServiceBJwtIntegrationTest {
                         .header("Authorization", "Bearer " + token)
                         .content(xml))
                 .andExpect(status().isOk())
-                .andExpect(header().string(
-                        "Authorization",
-                        "Bearer " + token
-                ))
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString(
-                                "<content>Processed: Hello Service B</content>"
-                        )
-                ));
+                .andExpect(header().string("Authorization", "Bearer " + token))
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString("<content>Processed: Hello Service B</content>")));
     }
 
     @Test
@@ -107,10 +97,7 @@ public class ServiceBJwtIntegrationTest {
     @Test
     void shouldRejectRequestWithExpiredJwt() throws Exception {
 
-        JwtService expiredJwtService = new JwtService(
-                "this-is-a-development-secret-key-12345",
-                -1000
-        );
+        JwtService expiredJwtService = new JwtService("this-is-a-development-secret-key-12345", -1000);
 
         String xml = """
             <message>
@@ -129,10 +116,7 @@ public class ServiceBJwtIntegrationTest {
     @Test
     void shouldRejectRequestWithWrongSignature() throws Exception {
 
-        JwtService differentJwtService = new JwtService(
-                "this-is-a-different-secret-key-67890",
-                3600000
-        );
+        JwtService differentJwtService = new JwtService("this-is-a-different-secret-key-67890", 3600000);
 
         String token = differentJwtService.generateToken();
 

@@ -1,5 +1,9 @@
 package com.example.service_a.controller;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.junit.jupiter.api.Test;
@@ -7,10 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,22 +31,16 @@ public class ServiceAControllerIntegrationTest {
                 </message>
                 """;
 
-        mockMvc.perform(post("/api/message")
-                        .contentType("application/xml")
-                        .content(xml))
+        mockMvc.perform(post("/api/message").contentType("application/xml").content(xml))
                 .andExpect(content().contentTypeCompatibleWith("application/xml"))
-                .andExpect(content().string(
-                        org.hamcrest.Matchers.containsString(
-                                "<content>Processed: Hello Service B</content>"
-                        )
-                ));
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString("<content>Processed: Hello Service B</content>")));
     }
 
     @Test
     void shouldReturnServiceUnavailableWhenCircuitBreakerIsOpen() throws Exception {
 
-        CircuitBreaker circuitBreaker =
-                circuitBreakerRegistry.circuitBreaker("serviceB");
+        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker("serviceB");
 
         circuitBreaker.transitionToOpenState();
 
@@ -57,9 +51,7 @@ public class ServiceAControllerIntegrationTest {
             """;
 
         try {
-            mockMvc.perform(post("/api/message")
-                            .contentType("application/xml")
-                            .content(xml))
+            mockMvc.perform(post("/api/message").contentType("application/xml").content(xml))
                     .andExpect(status().isServiceUnavailable())
                     .andExpect(content().string("Service B is temporarily unavailable"));
         } finally {
@@ -76,12 +68,8 @@ public class ServiceAControllerIntegrationTest {
             </message>
             """;
 
-        mockMvc.perform(post("/api/message")
-                        .contentType("application/xml")
-                        .content(invalidXml))
+        mockMvc.perform(post("/api/message").contentType("application/xml").content(invalidXml))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string(
-                        "XML does not match message schema"
-                ));
+                .andExpect(content().string("XML does not match message schema"));
     }
 }

@@ -1,8 +1,8 @@
 package com.example.service_a.config;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
 
 public class RetryConfigTest {
 
@@ -14,5 +14,4 @@ public class RetryConfigTest {
         assertEquals(3, retryConfig.getMaxAttempts());
         assertEquals(2000, retryConfig.getDelayMs());
     }
-
 }

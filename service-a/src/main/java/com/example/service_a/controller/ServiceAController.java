@@ -21,7 +21,10 @@ public class ServiceAController {
     private final XmlUnmarshallingService xmlUnmarshallingService;
     private final XmlSchemaValidationService xmlSchemaValidationService;
 
-    public ServiceAController(MessageService messageService, XmlUnmarshallingService xmlUnmarshallingService, XmlSchemaValidationService xmlSchemaValidationService) {
+    public ServiceAController(
+            MessageService messageService,
+            XmlUnmarshallingService xmlUnmarshallingService,
+            XmlSchemaValidationService xmlSchemaValidationService) {
         this.messageService = messageService;
         this.xmlUnmarshallingService = xmlUnmarshallingService;
         this.xmlSchemaValidationService = xmlSchemaValidationService;
@@ -29,32 +32,19 @@ public class ServiceAController {
 
     @Operation(
             summary = "Process an XML message",
-            description = "Accepts an XML message, validates it against the XML schema, sends it to Service B for processing, and returns the processed XML response."
-    )
+            description =
+                    "Accepts an XML message, validates it against the XML schema, sends it to Service B for processing, and returns the processed XML response.")
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Message processed successfully"
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid XML message"
-            ),
-            @ApiResponse(
-                    responseCode = "502",
-                    description = "Error communicating with Service B"
-            ),
-            @ApiResponse(
-                    responseCode = "503",
-                    description = "Service B is temporarily unavailable"
-            )
+        @ApiResponse(responseCode = "200", description = "Message processed successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid XML message"),
+        @ApiResponse(responseCode = "502", description = "Error communicating with Service B"),
+        @ApiResponse(responseCode = "503", description = "Service B is temporarily unavailable")
     })
     @PostMapping(
             value = "/message",
             consumes = MediaType.APPLICATION_XML_VALUE,
-            produces = MediaType.APPLICATION_XML_VALUE
-    )
-    public Message sendMessage(@RequestBody String xml){
+            produces = MediaType.APPLICATION_XML_VALUE)
+    public Message sendMessage(@RequestBody String xml) {
         xmlSchemaValidationService.validate(xml);
         Message message = xmlUnmarshallingService.unmarshal(xml);
         return messageService.sendMessage(message);

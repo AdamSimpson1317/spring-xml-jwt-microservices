@@ -1,15 +1,14 @@
 package com.example.service_a.client;
 
-import com.example.service_a.config.RetryConfig;
-import com.example.service_a.service.RetryService;
-import org.junit.jupiter.api.Test;
-
-import java.net.http.HttpClient;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.example.service_a.config.RetryConfig;
+import com.example.service_a.service.RetryService;
+import java.net.http.HttpClient;
+import org.junit.jupiter.api.Test;
 
 public class ServiceBClientIntegrationTest {
 
@@ -20,11 +19,7 @@ public class ServiceBClientIntegrationTest {
         RetryService retryService = new RetryService(retryConfig);
 
         ServiceBClient client =
-                new ServiceBClient("http://localhost:8081",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                );
+                new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
 
         String xml = """
             <message>
@@ -36,11 +31,7 @@ public class ServiceBClientIntegrationTest {
 
         String response = client.sendXml(xml, correlationId);
 
-        assertTrue(
-                response.contains(
-                        "<content>Processed: Hello Service B</content>"
-                )
-        );
+        assertTrue(response.contains("<content>Processed: Hello Service B</content>"));
     }
 
     @Test
@@ -50,11 +41,7 @@ public class ServiceBClientIntegrationTest {
         RetryService retryService = new RetryService(retryConfig);
 
         ServiceBClient client =
-                new ServiceBClient("http://localhost:8081",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                );
+                new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
 
         String xml = """
             <message>
@@ -64,13 +51,9 @@ public class ServiceBClientIntegrationTest {
 
         String correlationId = "test-correlation-123";
 
-        ServiceBResponse response =
-                client.sendXmlWithResponse(xml, correlationId);
+        ServiceBResponse response = client.sendXmlWithResponse(xml, correlationId);
 
-        assertEquals(
-                correlationId,
-                response.correlationId()
-        );
+        assertEquals(correlationId, response.correlationId());
     }
 
     @Test
@@ -80,11 +63,7 @@ public class ServiceBClientIntegrationTest {
         RetryService retryService = new RetryService(retryConfig);
 
         ServiceBClient client =
-                new ServiceBClient("http://localhost:8081",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                );
+                new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
 
         String xml = """
             <message>
@@ -92,11 +71,7 @@ public class ServiceBClientIntegrationTest {
             </message>
             """;
 
-        ServiceBResponse response =
-                client.sendXmlWithResponse(
-                        xml,
-                        "test-correlation-123"
-                );
+        ServiceBResponse response = client.sendXmlWithResponse(xml, "test-correlation-123");
 
         assertNotNull(response.jwt());
         assertFalse(response.jwt().isBlank());
@@ -109,11 +84,7 @@ public class ServiceBClientIntegrationTest {
         RetryService retryService = new RetryService(retryConfig);
 
         ServiceBClient client =
-                new ServiceBClient("http://localhost:8081",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                );
+                new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
 
         String xml = """
             <message>
@@ -123,24 +94,14 @@ public class ServiceBClientIntegrationTest {
 
         String correlationId = "test-correlation-123";
 
-        ServiceBResponse firstResponse =
-                client.sendXmlWithResponse(xml, correlationId);
+        ServiceBResponse firstResponse = client.sendXmlWithResponse(xml, correlationId);
 
         String jwt = firstResponse.jwt();
 
-        ServiceBResponse secondResponse =
-                client.sendXmlWithResponse(
-                        xml,
-                        correlationId,
-                        jwt
-                );
+        ServiceBResponse secondResponse = client.sendXmlWithResponse(xml, correlationId, jwt);
 
         assertEquals(jwt, secondResponse.jwt());
 
-        assertTrue(
-                secondResponse.body().contains(
-                        "<content>Processed: Hello Service B</content>"
-                )
-        );
+        assertTrue(secondResponse.body().contains("<content>Processed: Hello Service B</content>"));
     }
 }

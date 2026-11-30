@@ -11,8 +11,7 @@ public class CircuitBreakerEventLogger {
 
     private final CircuitBreakerRegistry circuitBreakerRegistry;
 
-    public CircuitBreakerEventLogger(
-            CircuitBreakerRegistry circuitBreakerRegistry) {
+    public CircuitBreakerEventLogger(CircuitBreakerRegistry circuitBreakerRegistry) {
 
         this.circuitBreakerRegistry = circuitBreakerRegistry;
     }
@@ -23,13 +22,10 @@ public class CircuitBreakerEventLogger {
         circuitBreakerRegistry
                 .circuitBreaker("serviceB")
                 .getEventPublisher()
-                .onStateTransition(event ->
-                        log.warn(
-                                "Circuit breaker '{}' state changed from {} to {}",
-                                event.getCircuitBreakerName(),
-                                event.getStateTransition().getFromState(),
-                                event.getStateTransition().getToState()
-                        )
-                );
+                .onStateTransition(event -> log.warn(
+                        "Circuit breaker '{}' state changed from {} to {}",
+                        event.getCircuitBreakerName(),
+                        event.getStateTransition().getFromState(),
+                        event.getStateTransition().getToState()));
     }
 }

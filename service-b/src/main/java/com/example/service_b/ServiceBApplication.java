@@ -6,8 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ServiceBApplication {
 
-	static void main(String[] args) {
-		SpringApplication.run(ServiceBApplication.class, args);
-	}
-
+    static void main(String[] args) {
+        SpringApplication.run(ServiceBApplication.class, args);
+    }
 }

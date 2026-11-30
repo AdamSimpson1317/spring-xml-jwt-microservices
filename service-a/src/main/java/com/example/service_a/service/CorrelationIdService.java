@@ -1,9 +1,8 @@
 package com.example.service_a.service;
 
+import java.util.UUID;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
-
-import java.util.UUID;
 
 @Service
 public class CorrelationIdService {
@@ -14,11 +13,11 @@ public class CorrelationIdService {
         return UUID.randomUUID().toString();
     }
 
-    public void addToMdc(String correlationId){
+    public void addToMdc(String correlationId) {
         MDC.put(MDC_KEY, correlationId);
     }
 
-    public void clearFromMdc(){
+    public void clearFromMdc() {
         MDC.remove(MDC_KEY);
     }
 }

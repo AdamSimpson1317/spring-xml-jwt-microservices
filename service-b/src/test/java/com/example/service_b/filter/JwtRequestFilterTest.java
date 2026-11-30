@@ -1,10 +1,10 @@
 package com.example.service_b.filter;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.example.service_b.service.JwtService;
 import io.jsonwebtoken.JwtException;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class JwtRequestFilterTest {
 
@@ -66,19 +66,13 @@ class JwtRequestFilterTest {
 
         String invalidToken = "invalid.jwt.token";
 
-        assertThrows(
-                JwtException.class,
-                () -> filter.validateToken(invalidToken)
-        );
+        assertThrows(JwtException.class, () -> filter.validateToken(invalidToken));
     }
 
     @Test
     void shouldGenerateTokenWhenAuthorizationHeaderIsBlank() {
 
-        JwtService jwtService = new JwtService(
-                "this-is-a-development-secret-key-12345",
-                3600000
-        );
+        JwtService jwtService = new JwtService("this-is-a-development-secret-key-12345", 3600000);
 
         JwtRequestFilter filter = new JwtRequestFilter(jwtService);
 

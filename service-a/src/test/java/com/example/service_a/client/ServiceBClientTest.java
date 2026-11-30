@@ -1,12 +1,11 @@
 package com.example.service_a.client;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.example.service_a.config.RetryConfig;
 import com.example.service_a.service.RetryService;
-import org.junit.jupiter.api.Test;
-
 import java.net.http.HttpClient;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class ServiceBClientTest {
 
@@ -17,15 +16,8 @@ public class ServiceBClientTest {
         RetryService retryService = new RetryService(retryConfig);
 
         ServiceBClient client =
-                new ServiceBClient("http://localhost:8081",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                );
+                new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
 
-        assertEquals(
-                "http://localhost:8081/api/xml",
-                client.getXmlEndpoint()
-        );
+        assertEquals("http://localhost:8081/api/xml", client.getXmlEndpoint());
     }
 }

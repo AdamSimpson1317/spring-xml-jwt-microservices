@@ -1,6 +1,10 @@
 package com.example.service_b.filter;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import jakarta.servlet.FilterChain;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
@@ -8,29 +12,21 @@ import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import java.util.concurrent.atomic.AtomicReference;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
 public class CorrelationIdFilterTest {
 
     @AfterEach
-    void cleanUp(){
+    void cleanUp() {
         MDC.clear();
     }
 
     @Test
-    void shouldAddCorrelationIdToMdc(){
+    void shouldAddCorrelationIdToMdc() {
 
         CorrelationIdFilter filter = new CorrelationIdFilter();
 
         filter.setCorrelationId("test-correlation-123");
 
-        assertEquals(
-                "test-correlation-123",
-                MDC.get("correlationId")
-        );
+        assertEquals("test-correlation-123", MDC.get("correlationId"));
     }
 
     @Test
@@ -51,21 +47,13 @@ public class CorrelationIdFilterTest {
         CorrelationIdFilter filter = new CorrelationIdFilter();
 
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader(
-                "X-Correlation-ID",
-                "test-correlation-123"
-        );
+        request.addHeader("X-Correlation-ID", "test-correlation-123");
 
-        MockHttpServletResponse response =
-                new MockHttpServletResponse();
+        MockHttpServletResponse response = new MockHttpServletResponse();
 
         MockFilterChain filterChain = new MockFilterChain();
 
-        filter.doFilter(
-                request,
-                response,
-                filterChain
-        );
+        filter.doFilter(request, response, filterChain);
 
         assertNull(MDC.get("correlationId"));
     }
@@ -76,32 +64,17 @@ public class CorrelationIdFilterTest {
         CorrelationIdFilter filter = new CorrelationIdFilter();
 
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader(
-                "X-Correlation-ID",
-                "test-correlation-123"
-        );
+        request.addHeader("X-Correlation-ID", "test-correlation-123");
 
-        MockHttpServletResponse response =
-                new MockHttpServletResponse();
+        MockHttpServletResponse response = new MockHttpServletResponse();
 
-        AtomicReference<String> correlationIdDuringRequest =
-                new AtomicReference<>();
+        AtomicReference<String> correlationIdDuringRequest = new AtomicReference<>();
 
-        FilterChain filterChain = (req, res) ->
-                correlationIdDuringRequest.set(
-                        MDC.get("correlationId")
-                );
+        FilterChain filterChain = (req, res) -> correlationIdDuringRequest.set(MDC.get("correlationId"));
 
-        filter.doFilter(
-                request,
-                response,
-                filterChain
-        );
+        filter.doFilter(request, response, filterChain);
 
-        assertEquals(
-                "test-correlation-123",
-                correlationIdDuringRequest.get()
-        );
+        assertEquals("test-correlation-123", correlationIdDuringRequest.get());
 
         assertNull(MDC.get("correlationId"));
     }

@@ -1,13 +1,12 @@
 package com.example.service_a.service;
 
-import com.example.service_a.config.RetryConfig;
-import com.example.service_a.exception.RetryableServiceBException;
-import org.junit.jupiter.api.Test;
-
-import java.util.concurrent.atomic.AtomicInteger;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.example.service_a.config.RetryConfig;
+import com.example.service_a.exception.RetryableServiceBException;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
 
 public class RetryServiceTest {
 
@@ -21,7 +20,6 @@ public class RetryServiceTest {
         AtomicInteger attempts = new AtomicInteger();
 
         String result = retryService.execute(() -> {
-
             int attempt = attempts.incrementAndGet();
 
             if (attempt < 3) {
@@ -48,8 +46,7 @@ public class RetryServiceTest {
                 () -> retryService.execute(() -> {
                     attempts.incrementAndGet();
                     throw new RetryableServiceBException("Temporary failure");
-                })
-        );
+                }));
 
         assertEquals(3, attempts.get());
     }
@@ -67,8 +64,7 @@ public class RetryServiceTest {
                 () -> retryService.execute(() -> {
                     attempts.incrementAndGet();
                     throw new IllegalArgumentException("Bad request");
-                })
-        );
+                }));
 
         assertEquals(1, attempts.get());
     }

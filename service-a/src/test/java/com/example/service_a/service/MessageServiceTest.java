@@ -1,51 +1,36 @@
 package com.example.service_a.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.example.service_a.client.ServiceBClient;
 import com.example.service_a.config.RetryConfig;
 import com.example.service_a.generated.Message;
-import org.junit.jupiter.api.Test;
-import org.slf4j.MDC;
-
 import java.net.http.HttpClient;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 
 class MessageServiceTest {
 
     @Test
     void shouldMakeCorrelationIdAvailableInMdcDuringServiceBCall() {
 
-        XmlMarshallingService marshallingService =
-                new XmlMarshallingService();
+        XmlMarshallingService marshallingService = new XmlMarshallingService();
 
-        XmlUnmarshallingService unmarshallingService =
-                new XmlUnmarshallingService();
+        XmlUnmarshallingService unmarshallingService = new XmlUnmarshallingService();
 
-        RetryConfig retryConfig =
-                new RetryConfig(3, 0);
+        RetryConfig retryConfig = new RetryConfig(3, 0);
 
-        RetryService retryService =
-                new RetryService(retryConfig);
+        RetryService retryService = new RetryService(retryConfig);
 
-        AtomicReference<String> correlationIdDuringCall =
-                new AtomicReference<>();
+        AtomicReference<String> correlationIdDuringCall = new AtomicReference<>();
 
         ServiceBClient serviceBClient =
-                new ServiceBClient(
-                        "http://localhost:8081",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                ) {
+                new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000) {
                     @Override
-                    public String sendXml(
-                            String xml,
-                            String correlationId) {
+                    public String sendXml(String xml, String correlationId) {
 
-                        correlationIdDuringCall.set(
-                                MDC.get("correlationId")
-                        );
+                        correlationIdDuringCall.set(MDC.get("correlationId"));
 
                         return """
                             <message>
@@ -55,16 +40,10 @@ class MessageServiceTest {
                     }
                 };
 
-        CorrelationIdService correlationIdService =
-                new CorrelationIdService();
+        CorrelationIdService correlationIdService = new CorrelationIdService();
 
         MessageService messageService =
-                new MessageService(
-                        marshallingService,
-                        unmarshallingService,
-                        serviceBClient,
-                        correlationIdService
-                );
+                new MessageService(marshallingService, unmarshallingService, serviceBClient, correlationIdService);
 
         Message message = new Message();
         message.setContent("Hello Service B");

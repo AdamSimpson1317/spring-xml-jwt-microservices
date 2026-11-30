@@ -1,9 +1,9 @@
 package com.example.service_a.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import com.example.service_a.generated.Message;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class XmlUnmarshallingServiceTest {
 
@@ -20,9 +20,6 @@ public class XmlUnmarshallingServiceTest {
 
         Message message = service.unmarshal(xml);
 
-        assertEquals(
-                "Processed: Hello Service B",
-                message.getContent()
-        );
+        assertEquals("Processed: Hello Service B", message.getContent());
     }
 }

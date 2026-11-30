@@ -1,21 +1,20 @@
 package com.example.service_a.client;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import com.example.service_a.config.HttpClientConfig;
 import com.example.service_a.config.RetryConfig;
 import com.example.service_a.exception.RetryExhaustedException;
 import com.example.service_a.exception.ServiceBClientException;
 import com.example.service_a.service.RetryService;
 import com.sun.net.httpserver.HttpServer;
-import org.junit.jupiter.api.Test;
-
 import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
 
 public class ServiceBClientRetryTest {
 
@@ -26,11 +25,7 @@ public class ServiceBClientRetryTest {
         RetryService retryService = new RetryService(retryConfig);
 
         ServiceBClient client =
-                new ServiceBClient("http://localhost:9999",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                );
+                new ServiceBClient("http://localhost:9999", retryService, HttpClient.newHttpClient(), 5000);
 
         String xml = """
             <message>
@@ -38,13 +33,7 @@ public class ServiceBClientRetryTest {
             </message>
             """;
 
-        assertThrows(
-                RetryExhaustedException.class,
-                () -> client.sendXml(
-                        xml,
-                        "test-correlation-123"
-                )
-        );
+        assertThrows(RetryExhaustedException.class, () -> client.sendXml(xml, "test-correlation-123"));
     }
 
     @Test
@@ -54,11 +43,7 @@ public class ServiceBClientRetryTest {
         RetryService retryService = new RetryService(retryConfig);
 
         ServiceBClient client =
-                new ServiceBClient("http://localhost:9999",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000
-                );
+                new ServiceBClient("http://localhost:9999", retryService, HttpClient.newHttpClient(), 5000);
 
         String xml = """
             <message>
@@ -66,13 +51,7 @@ public class ServiceBClientRetryTest {
             </message>
             """;
 
-        assertThrows(
-                RetryExhaustedException.class,
-                () -> client.sendXmlWithResponse(
-                        xml,
-                        "test-correlation-123"
-                )
-        );
+        assertThrows(RetryExhaustedException.class, () -> client.sendXmlWithResponse(xml, "test-correlation-123"));
     }
 
     @Test
@@ -80,13 +59,9 @@ public class ServiceBClientRetryTest {
 
         AtomicInteger attempts = new AtomicInteger();
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress(0),
-                0
-        );
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
 
         server.createContext("/api/xml", exchange -> {
-
             int attempt = attempts.incrementAndGet();
 
             if (attempt < 3) {
@@ -102,16 +77,11 @@ public class ServiceBClientRetryTest {
                 </message>
                 """;
 
-            byte[] responseBytes =
-                    responseXml.getBytes(StandardCharsets.UTF_8);
+            byte[] responseBytes = responseXml.getBytes(StandardCharsets.UTF_8);
 
-            exchange.getResponseHeaders()
-                    .add("Content-Type", "application/xml");
+            exchange.getResponseHeaders().add("Content-Type", "application/xml");
 
-            exchange.sendResponseHeaders(
-                    200,
-                    responseBytes.length
-            );
+            exchange.sendResponseHeaders(200, responseBytes.length);
 
             exchange.getResponseBody().write(responseBytes);
             exchange.close();
@@ -122,19 +92,12 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryConfig retryConfig =
-                    new RetryConfig(3, 0);
+            RetryConfig retryConfig = new RetryConfig(3, 0);
 
-            RetryService retryService =
-                    new RetryService(retryConfig);
+            RetryService retryService = new RetryService(retryConfig);
 
             ServiceBClient client =
-                    new ServiceBClient(
-                            "http://localhost:" + port,
-                            retryService,
-                            HttpClient.newHttpClient(),
-                            5000
-                    );
+                    new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
 
             String xml = """
                 <message>
@@ -142,16 +105,9 @@ public class ServiceBClientRetryTest {
                 </message>
                 """;
 
-            String response = client.sendXml(
-                    xml,
-                    "test-correlation-123"
-            );
+            String response = client.sendXml(xml, "test-correlation-123");
 
-            assertTrue(
-                    response.contains(
-                            "Processed: Hello Service B"
-                    )
-            );
+            assertTrue(response.contains("Processed: Hello Service B"));
 
             assertEquals(3, attempts.get());
 
@@ -161,18 +117,13 @@ public class ServiceBClientRetryTest {
     }
 
     @Test
-    void shouldRetryServiceBCallWithResponseUntilItSucceeds()
-            throws Exception {
+    void shouldRetryServiceBCallWithResponseUntilItSucceeds() throws Exception {
 
         AtomicInteger attempts = new AtomicInteger();
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress(0),
-                0
-        );
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
 
         server.createContext("/api/xml", exchange -> {
-
             int attempt = attempts.incrementAndGet();
 
             if (attempt < 3) {
@@ -187,34 +138,17 @@ public class ServiceBClientRetryTest {
                     </message>
                     """;
 
-            byte[] responseBytes =
-                    responseXml.getBytes(StandardCharsets.UTF_8);
+            byte[] responseBytes = responseXml.getBytes(StandardCharsets.UTF_8);
 
-            exchange.getResponseHeaders()
-                    .add(
-                            "Content-Type",
-                            "application/xml"
-                    );
+            exchange.getResponseHeaders().add("Content-Type", "application/xml");
 
-            exchange.getResponseHeaders()
-                    .add(
-                            "X-Correlation-ID",
-                            "test-correlation-123"
-                    );
+            exchange.getResponseHeaders().add("X-Correlation-ID", "test-correlation-123");
 
-            exchange.getResponseHeaders()
-                    .add(
-                            "Authorization",
-                            "Bearer test-jwt-token"
-                    );
+            exchange.getResponseHeaders().add("Authorization", "Bearer test-jwt-token");
 
-            exchange.sendResponseHeaders(
-                    200,
-                    responseBytes.length
-            );
+            exchange.sendResponseHeaders(200, responseBytes.length);
 
-            exchange.getResponseBody()
-                    .write(responseBytes);
+            exchange.getResponseBody().write(responseBytes);
 
             exchange.close();
         });
@@ -224,15 +158,10 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService =
-                    new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0));
 
-            ServiceBClient client = new ServiceBClient(
-                    "http://localhost:" + port,
-                    retryService,
-                    HttpClient.newHttpClient(),
-                    5000
-            );
+            ServiceBClient client =
+                    new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
 
             String xml = """
                     <message>
@@ -240,32 +169,15 @@ public class ServiceBClientRetryTest {
                     </message>
                     """;
 
-            ServiceBResponse response =
-                    client.sendXmlWithResponse(
-                            xml,
-                            "test-correlation-123"
-                    );
+            ServiceBResponse response = client.sendXmlWithResponse(xml, "test-correlation-123");
 
-            assertTrue(
-                    response.body().contains(
-                            "Processed: Hello Service B"
-                    )
-            );
+            assertTrue(response.body().contains("Processed: Hello Service B"));
 
-            assertEquals(
-                    "test-correlation-123",
-                    response.correlationId()
-            );
+            assertEquals("test-correlation-123", response.correlationId());
 
-            assertEquals(
-                    "test-jwt-token",
-                    response.jwt()
-            );
+            assertEquals("test-jwt-token", response.jwt());
 
-            assertEquals(
-                    3,
-                    attempts.get()
-            );
+            assertEquals(3, attempts.get());
 
         } finally {
             server.stop(0);
@@ -277,10 +189,7 @@ public class ServiceBClientRetryTest {
 
         AtomicInteger attempts = new AtomicInteger();
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress(0),
-                0
-        );
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
 
         server.createContext("/api/xml", exchange -> {
             attempts.incrementAndGet();
@@ -293,15 +202,10 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService =
-                    new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0));
 
-            ServiceBClient client = new ServiceBClient(
-                    "http://localhost:" + port,
-                    retryService,
-                    HttpClient.newHttpClient(),
-                    5000
-            );
+            ServiceBClient client =
+                    new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
 
             String xml = """
                 <message>
@@ -309,13 +213,7 @@ public class ServiceBClientRetryTest {
                 </message>
                 """;
 
-            assertThrows(
-                    ServiceBClientException.class,
-                    () -> client.sendXml(
-                            xml,
-                            "test-correlation-123"
-                    )
-            );
+            assertThrows(ServiceBClientException.class, () -> client.sendXml(xml, "test-correlation-123"));
 
             assertEquals(1, attempts.get());
 
@@ -329,10 +227,7 @@ public class ServiceBClientRetryTest {
 
         AtomicInteger attempts = new AtomicInteger();
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress(0),
-                0
-        );
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
 
         server.createContext("/api/xml", exchange -> {
             attempts.incrementAndGet();
@@ -345,15 +240,10 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService =
-                    new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0));
 
-            ServiceBClient client = new ServiceBClient(
-                    "http://localhost:" + port,
-                    retryService,
-                    HttpClient.newHttpClient(),
-                    5000
-            );
+            ServiceBClient client =
+                    new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
 
             String xml = """
                 <message>
@@ -361,13 +251,7 @@ public class ServiceBClientRetryTest {
                 </message>
                 """;
 
-            assertThrows(
-                    ServiceBClientException.class,
-                    () -> client.sendXml(
-                            xml,
-                            "test-correlation-123"
-                    )
-            );
+            assertThrows(ServiceBClientException.class, () -> client.sendXml(xml, "test-correlation-123"));
 
             assertEquals(1, attempts.get());
 
@@ -381,17 +265,11 @@ public class ServiceBClientRetryTest {
 
         AtomicInteger attempts = new AtomicInteger();
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress(0),
-                0
-        );
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
 
-        server.setExecutor(
-                java.util.concurrent.Executors.newCachedThreadPool()
-        );
+        server.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
 
         server.createContext("/api/xml", exchange -> {
-
             attempts.incrementAndGet();
 
             try {
@@ -409,18 +287,12 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService =
-                    new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0));
 
-            HttpClientConfig httpClientConfig =
-                    new HttpClientConfig(1000);
+            HttpClientConfig httpClientConfig = new HttpClientConfig(1000);
 
-            ServiceBClient client = new ServiceBClient(
-                    "http://localhost:" + port,
-                    retryService,
-                    httpClientConfig.httpClient(),
-                    50
-            );
+            ServiceBClient client =
+                    new ServiceBClient("http://localhost:" + port, retryService, httpClientConfig.httpClient(), 50);
 
             String xml = """
                 <message>
@@ -428,13 +300,7 @@ public class ServiceBClientRetryTest {
                 </message>
                 """;
 
-            assertThrows(
-                    RetryExhaustedException.class,
-                    () -> client.sendXml(
-                            xml,
-                            "test-correlation-123"
-                    )
-            );
+            assertThrows(RetryExhaustedException.class, () -> client.sendXml(xml, "test-correlation-123"));
 
             assertEquals(3, attempts.get());
 
@@ -448,10 +314,7 @@ public class ServiceBClientRetryTest {
 
         AtomicInteger attempts = new AtomicInteger();
 
-        HttpServer server = HttpServer.create(
-                new InetSocketAddress(0),
-                0
-        );
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
 
         server.createContext("/api/xml", exchange -> {
             attempts.incrementAndGet();
@@ -464,16 +327,10 @@ public class ServiceBClientRetryTest {
         try {
             int port = server.getAddress().getPort();
 
-            RetryService retryService =
-                    new RetryService(new RetryConfig(3, 0));
+            RetryService retryService = new RetryService(new RetryConfig(3, 0));
 
             ServiceBClient client =
-                    new ServiceBClient(
-                            "http://localhost:" + port,
-                            retryService,
-                            HttpClient.newHttpClient(),
-                            5000
-                    );
+                    new ServiceBClient("http://localhost:" + port, retryService, HttpClient.newHttpClient(), 5000);
 
             String xml = """
                 <message>
@@ -481,13 +338,7 @@ public class ServiceBClientRetryTest {
                 </message>
                 """;
 
-            assertThrows(
-                    ServiceBClientException.class,
-                    () -> client.sendXmlWithResponse(
-                            xml,
-                            "test-correlation-123"
-                    )
-            );
+            assertThrows(ServiceBClientException.class, () -> client.sendXmlWithResponse(xml, "test-correlation-123"));
 
             assertEquals(1, attempts.get());
 

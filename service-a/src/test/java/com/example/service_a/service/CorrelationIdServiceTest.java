@@ -1,9 +1,9 @@
 package com.example.service_a.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class CorrelationIdServiceTest {
 
@@ -27,9 +27,6 @@ class CorrelationIdServiceTest {
 
         service.addToMdc(correlationId);
 
-        assertEquals(
-                correlationId,
-                MDC.get("correlationId")
-        );
+        assertEquals(correlationId, MDC.get("correlationId"));
     }
 }

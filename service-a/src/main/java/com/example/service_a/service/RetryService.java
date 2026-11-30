@@ -4,9 +4,8 @@ import com.example.service_a.config.RetryConfig;
 import com.example.service_a.exception.RetryExhaustedException;
 import com.example.service_a.exception.RetryableServiceBException;
 import com.example.service_a.exception.ServiceBClientException;
-import org.springframework.stereotype.Service;
-
 import java.util.concurrent.Callable;
+import org.springframework.stereotype.Service;
 
 @Service
 public class RetryService {
@@ -31,10 +30,7 @@ public class RetryService {
             } catch (RetryableServiceBException exception) {
 
                 if (attempts >= retryConfig.getMaxAttempts()) {
-                    throw new RetryExhaustedException(
-                            "Operation failed after maximum retry attempts",
-                            exception
-                    );
+                    throw new RetryExhaustedException("Operation failed after maximum retry attempts", exception);
                 }
 
                 waitBeforeRetry();
@@ -45,10 +41,7 @@ public class RetryService {
 
             } catch (Exception exception) {
 
-                throw new RuntimeException(
-                        "Operation failed",
-                        exception
-                );
+                throw new RuntimeException("Operation failed", exception);
             }
         }
 
@@ -63,10 +56,7 @@ public class RetryService {
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
 
-            throw new RuntimeException(
-                    "Retry interrupted",
-                    exception
-            );
+            throw new RuntimeException("Retry interrupted", exception);
         }
     }
 }

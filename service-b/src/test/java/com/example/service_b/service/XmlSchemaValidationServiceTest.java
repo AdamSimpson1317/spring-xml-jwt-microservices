@@ -1,10 +1,10 @@
 package com.example.service_b.service;
 
-import com.example.service_b.exception.XmlSchemaValidationException;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.example.service_b.exception.XmlSchemaValidationException;
+import org.junit.jupiter.api.Test;
 
 class XmlSchemaValidationServiceTest {
 
@@ -17,13 +17,9 @@ class XmlSchemaValidationServiceTest {
                 </message>
                 """;
 
-        XmlSchemaValidationService validationService =
-                new XmlSchemaValidationService();
+        XmlSchemaValidationService validationService = new XmlSchemaValidationService();
 
-        assertThrows(
-                XmlSchemaValidationException.class,
-                () -> validationService.validate(invalidXml)
-        );
+        assertThrows(XmlSchemaValidationException.class, () -> validationService.validate(invalidXml));
     }
 
     @Test
@@ -35,11 +31,8 @@ class XmlSchemaValidationServiceTest {
             </message>
             """;
 
-        XmlSchemaValidationService validationService =
-                new XmlSchemaValidationService();
+        XmlSchemaValidationService validationService = new XmlSchemaValidationService();
 
-        assertDoesNotThrow(
-                () -> validationService.validate(validXml)
-        );
+        assertDoesNotThrow(() -> validationService.validate(validXml));
     }
 }

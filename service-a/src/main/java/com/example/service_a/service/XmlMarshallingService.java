@@ -5,29 +5,26 @@ import com.example.service_a.generated.Message;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
-import org.springframework.stereotype.Service;
-
 import java.io.StringWriter;
+import org.springframework.stereotype.Service;
 
 @Service
 public class XmlMarshallingService {
 
-    public String marshal(Message message){
+    public String marshal(Message message) {
 
         if (message == null) {
             throw new MessageMarshallingException(
-                    "Message cannot be null",
-                    new IllegalArgumentException("Message cannot be null")
-            );
+                    "Message cannot be null", new IllegalArgumentException("Message cannot be null"));
         }
 
-        try{
+        try {
             JAXBContext context = JAXBContext.newInstance(Message.class);
             Marshaller marshaller = context.createMarshaller();
             StringWriter writer = new StringWriter();
             marshaller.marshal(message, writer);
             return writer.toString();
-        } catch (JAXBException exception){
+        } catch (JAXBException exception) {
             throw new MessageMarshallingException("Failed to marshal message to XML", exception);
         }
     }

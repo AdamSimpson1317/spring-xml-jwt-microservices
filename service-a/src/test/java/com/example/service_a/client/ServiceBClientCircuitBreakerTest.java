@@ -1,9 +1,16 @@
 package com.example.service_a.client;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.example.service_a.exception.RetryExhaustedException;
 import com.sun.net.httpserver.HttpServer;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,25 +19,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
-
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 class ServiceBClientCircuitBreakerTest {
 
     private static HttpServer server;
 
-    private static final AtomicInteger attempts =
-            new AtomicInteger();
+    private static final AtomicInteger attempts = new AtomicInteger();
 
-    private static final AtomicBoolean serviceBHealthy =
-            new AtomicBoolean(false);
+    private static final AtomicBoolean serviceBHealthy = new AtomicBoolean(false);
 
     @Autowired
     private CircuitBreakerRegistry circuitBreakerRegistry;
@@ -44,21 +41,15 @@ class ServiceBClientCircuitBreakerTest {
         attempts.set(0);
         serviceBHealthy.set(false);
 
-        circuitBreakerRegistry
-                .circuitBreaker("serviceB")
-                .reset();
+        circuitBreakerRegistry.circuitBreaker("serviceB").reset();
     }
 
     @BeforeAll
     static void startServer() throws Exception {
 
-        server = HttpServer.create(
-                new InetSocketAddress(0),
-                0
-        );
+        server = HttpServer.create(new InetSocketAddress(0), 0);
 
         server.createContext("/api/xml", exchange -> {
-
             attempts.incrementAndGet();
 
             if (!serviceBHealthy.get()) {
@@ -74,16 +65,11 @@ class ServiceBClientCircuitBreakerTest {
             </message>
             """;
 
-            byte[] responseBytes =
-                    responseXml.getBytes(StandardCharsets.UTF_8);
+            byte[] responseBytes = responseXml.getBytes(StandardCharsets.UTF_8);
 
-            exchange.getResponseHeaders()
-                    .add("Content-Type", "application/xml");
+            exchange.getResponseHeaders().add("Content-Type", "application/xml");
 
-            exchange.sendResponseHeaders(
-                    200,
-                    responseBytes.length
-            );
+            exchange.sendResponseHeaders(200, responseBytes.length);
 
             exchange.getResponseBody().write(responseBytes);
             exchange.close();
@@ -101,24 +87,14 @@ class ServiceBClientCircuitBreakerTest {
     }
 
     @DynamicPropertySource
-    static void configureProperties(
-            DynamicPropertyRegistry registry) {
+    static void configureProperties(DynamicPropertyRegistry registry) {
 
         registry.add(
-                "service-b.url",
-                () -> "http://localhost:"
-                        + server.getAddress().getPort()
-        );
+                "service-b.url", () -> "http://localhost:" + server.getAddress().getPort());
 
-        registry.add(
-                "service-b.retry.max-attempts",
-                () -> 3
-        );
+        registry.add("service-b.retry.max-attempts", () -> 3);
 
-        registry.add(
-                "service-b.retry.delay-ms",
-                () -> 0
-        );
+        registry.add("service-b.retry.delay-ms", () -> 0);
     }
 
     @Test
@@ -130,29 +106,11 @@ class ServiceBClientCircuitBreakerTest {
                 </message>
                 """;
 
-        assertThrows(
-                RetryExhaustedException.class,
-                () -> client.sendXml(
-                        xml,
-                        "test-correlation-1"
-                )
-        );
+        assertThrows(RetryExhaustedException.class, () -> client.sendXml(xml, "test-correlation-1"));
 
-        assertThrows(
-                RetryExhaustedException.class,
-                () -> client.sendXml(
-                        xml,
-                        "test-correlation-2"
-                )
-        );
+        assertThrows(RetryExhaustedException.class, () -> client.sendXml(xml, "test-correlation-2"));
 
-        assertThrows(
-                CallNotPermittedException.class,
-                () -> client.sendXml(
-                        xml,
-                        "test-correlation-3"
-                )
-        );
+        assertThrows(CallNotPermittedException.class, () -> client.sendXml(xml, "test-correlation-3"));
 
         assertEquals(6, attempts.get());
     }
@@ -166,47 +124,23 @@ class ServiceBClientCircuitBreakerTest {
             </message>
             """;
 
-        assertThrows(
-                RetryExhaustedException.class,
-                () -> client.sendXml(
-                        xml,
-                        "test-correlation-1"
-                )
-        );
+        assertThrows(RetryExhaustedException.class, () -> client.sendXml(xml, "test-correlation-1"));
 
-        assertThrows(
-                RetryExhaustedException.class,
-                () -> client.sendXml(
-                        xml,
-                        "test-correlation-2"
-                )
-        );
+        assertThrows(RetryExhaustedException.class, () -> client.sendXml(xml, "test-correlation-2"));
 
-        CircuitBreaker circuitBreaker =
-                circuitBreakerRegistry.circuitBreaker("serviceB");
+        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker("serviceB");
 
-        assertEquals(
-                CircuitBreaker.State.OPEN,
-                circuitBreaker.getState()
-        );
+        assertEquals(CircuitBreaker.State.OPEN, circuitBreaker.getState());
 
         serviceBHealthy.set(true);
 
         circuitBreaker.transitionToHalfOpenState();
 
-        String response = client.sendXml(
-                xml,
-                "test-correlation-recovery"
-        );
+        String response = client.sendXml(xml, "test-correlation-recovery");
 
-        assertEquals(
-                CircuitBreaker.State.CLOSED,
-                circuitBreaker.getState()
-        );
+        assertEquals(CircuitBreaker.State.CLOSED, circuitBreaker.getState());
 
-        assertTrue(
-                response.contains("Processed: Hello Service B")
-        );
+        assertTrue(response.contains("Processed: Hello Service B"));
 
         assertEquals(7, attempts.get());
     }
