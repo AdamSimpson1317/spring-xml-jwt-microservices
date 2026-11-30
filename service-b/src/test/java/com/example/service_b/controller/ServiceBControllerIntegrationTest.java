@@ -1,7 +1,6 @@
 package com.example.service_b.controller;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -18,12 +17,13 @@ class ServiceBControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Test
-    void shouldReturnServiceBStatus() throws Exception {
-        mockMvc.perform(get("/api/status"))
-                .andExpect(status().isOk())
-                .andExpect(content().string("Service B is running"));
-    }
+    // Test is now obsolete but keeping it to show how to do it
+    //    @Test
+    //    void shouldReturnServiceBStatus() throws Exception {
+    //        mockMvc.perform(get("/api/status"))
+    //                .andExpect(status().isOk())
+    //                .andExpect(content().string("Service B is running"));
+    //    }
 
     @Test
     void shouldReceiveXMLRequest() throws Exception {

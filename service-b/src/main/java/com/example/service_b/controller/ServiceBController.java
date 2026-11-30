@@ -30,10 +30,12 @@ public class ServiceBController {
         this.xmlSchemaValidationService = xmlSchemaValidationService;
     }
 
-    @GetMapping("/status")
-    public String getStatus() {
-        return "Service B is running";
-    }
+    // Now have actuator doing this, so code is obsolete but
+    // is there to show how to make own if needed
+    //    @GetMapping("/status")
+    //    public String getStatus() {
+    //        return "Service B is running";
+    //    }
 
     @Operation(
             summary = "Process an XML message",
