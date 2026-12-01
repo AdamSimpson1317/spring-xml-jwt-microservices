@@ -20,6 +20,10 @@ public class XmlSchemaValidationService {
         try {
             SchemaFactory schemaFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
 
+            schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+
+            schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+
             Schema schema = schemaFactory.newSchema(new ClassPathResource("xsd/message.xsd").getFile());
 
             Validator validator = schema.newValidator();

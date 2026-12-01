@@ -35,4 +35,22 @@ class XmlSchemaValidationServiceTest {
 
         assertDoesNotThrow(() -> validationService.validate(validXml));
     }
+
+    @Test
+    void shouldRejectXmlContainingDoctype() {
+
+        String xmlWithDoctype = """
+            <?xml version="1.0"?>
+            <!DOCTYPE message [
+                <!ENTITY external SYSTEM "file:///etc/passwd">
+            ]>
+            <message>
+                <content>&external;</content>
+            </message>
+            """;
+
+        XmlSchemaValidationService validationService = new XmlSchemaValidationService();
+
+        assertThrows(XmlSchemaValidationException.class, () -> validationService.validate(xmlWithDoctype));
+    }
 }
