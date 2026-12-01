@@ -120,6 +120,14 @@ class ServiceBControllerIntegrationTest {
                         .header("X-Correlation-Id", "test-correlation-123")
                         .content(invalidXml))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("XML does not match message schema"));
+                .andExpect(content().contentTypeCompatibleWith("application/xml"))
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString("<code>XML_SCHEMA_VALIDATION_FAILED</code>")))
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString(
+                                "<message>XML does not match message schema</message>")))
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString(
+                                "<correlationId>test-correlation-123</correlationId>")));
     }
 }

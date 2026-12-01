@@ -48,10 +48,19 @@ class MessageServiceTest {
         Message message = new Message();
         message.setContent("Hello Service B");
 
-        messageService.sendMessage(message);
+        String correlationId = "test-correlation-123";
 
-        assertNotNull(correlationIdDuringCall.get());
+        try {
+            correlationIdService.addToMdc(correlationId);
 
-        assertNull(MDC.get("correlationId"));
+            messageService.sendMessage(message);
+
+            assertEquals(correlationId, correlationIdDuringCall.get());
+
+            assertEquals(correlationId, MDC.get("correlationId"));
+
+        } finally {
+            correlationIdService.clearFromMdc();
+        }
     }
 }

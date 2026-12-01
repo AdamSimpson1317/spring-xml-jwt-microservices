@@ -22,6 +22,10 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         MDC.put(CORRELATION_ID_MDC_KEY, correlationId);
     }
 
+    public String getCurrentCorrelationId() {
+        return MDC.get(CORRELATION_ID_MDC_KEY);
+    }
+
     public void clearCorrelationId() {
         MDC.remove(CORRELATION_ID_MDC_KEY);
     }

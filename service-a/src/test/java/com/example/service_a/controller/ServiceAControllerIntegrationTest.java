@@ -53,7 +53,12 @@ public class ServiceAControllerIntegrationTest {
         try {
             mockMvc.perform(post("/api/message").contentType("application/xml").content(xml))
                     .andExpect(status().isServiceUnavailable())
-                    .andExpect(content().string("Service B is temporarily unavailable"));
+                    .andExpect(content().contentTypeCompatibleWith("application/xml"))
+                    .andExpect(
+                            content().string(org.hamcrest.Matchers.containsString("<code>CIRCUIT_BREAKER_OPEN</code>")))
+                    .andExpect(content()
+                            .string(org.hamcrest.Matchers.containsString(
+                                    "<message>Service B is temporarily unavailable</message>")));
         } finally {
             circuitBreaker.reset();
         }
@@ -70,6 +75,27 @@ public class ServiceAControllerIntegrationTest {
 
         mockMvc.perform(post("/api/message").contentType("application/xml").content(invalidXml))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("XML does not match message schema"));
+                .andExpect(content().contentTypeCompatibleWith("application/xml"))
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString("<code>XML_SCHEMA_VALIDATION_FAILED</code>")))
+                .andExpect(content()
+                        .string(org.hamcrest.Matchers.containsString(
+                                "<message>XML does not match message schema</message>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<correlationId>")));
+    }
+
+    @Test
+    void shouldReturnStructuredErrorWhenXmlIsMalformed() throws Exception {
+
+        String malformedXml = """
+            <message>
+                <content>Hello Service B</content>
+            </message
+            """;
+
+        mockMvc.perform(post("/api/message").contentType("application/xml").content(malformedXml))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith("application/xml"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<code>MALFORMED_XML</code>")));
     }
 }

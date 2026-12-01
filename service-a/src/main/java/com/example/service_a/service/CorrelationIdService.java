@@ -17,6 +17,10 @@ public class CorrelationIdService {
         MDC.put(MDC_KEY, correlationId);
     }
 
+    public String getCurrentCorrelationId() {
+        return MDC.get(MDC_KEY);
+    }
+
     public void clearFromMdc() {
         MDC.remove(MDC_KEY);
     }

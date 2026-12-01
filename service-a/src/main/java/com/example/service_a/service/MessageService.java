@@ -26,21 +26,15 @@ public class MessageService {
     }
 
     public Message sendMessage(Message message) {
-        String correlationId = correlationIdService.generate();
+        String correlationId = correlationIdService.getCurrentCorrelationId();
 
-        correlationIdService.addToMdc(correlationId);
+        log.info("Sending message to Service B");
 
-        try {
-            log.info("Sending message to Service B");
+        String requestXml = marshallingService.marshal(message);
+        String responseXml = serviceBClient.sendXml(requestXml, correlationId);
 
-            String requestXml = marshallingService.marshal(message);
-            String responseXml = serviceBClient.sendXml(requestXml, correlationId);
+        log.info("Received response from Service B");
 
-            log.info("Received response from Service B");
-
-            return unmarshallingService.unmarshal(responseXml);
-        } finally {
-            correlationIdService.clearFromMdc();
-        }
+        return unmarshallingService.unmarshal(responseXml);
     }
 }
