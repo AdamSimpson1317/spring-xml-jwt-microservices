@@ -14,5 +14,4 @@ public class MessageProcessedEventListener {
     public void handleMessageProcessed(MessageProcessedEvent event) {
         lastProcessedMessage = event.message().getContent();
     }
-
 }

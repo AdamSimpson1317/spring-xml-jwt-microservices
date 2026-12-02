@@ -47,8 +47,8 @@ class MessageServiceTest {
         CorrelationIdService correlationIdService = new CorrelationIdService();
         ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
-        MessageService messageService =
-                new MessageService(marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
+        MessageService messageService = new MessageService(
+                marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
 
         Message message = new Message();
         message.setContent("Hello Service B");
@@ -78,15 +78,10 @@ class MessageServiceTest {
 
         RetryConfig retryConfig = new RetryConfig(3, 0, 0);
 
-        RetryService retryService =
-                new RetryService(retryConfig, ignored -> {}, delay -> delay);
+        RetryService retryService = new RetryService(retryConfig, ignored -> {}, delay -> delay);
 
         ServiceBClient serviceBClient =
-                new ServiceBClient(
-                        "http://localhost:8081",
-                        retryService,
-                        HttpClient.newHttpClient(),
-                        5000) {
+                new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000) {
                     @Override
                     public String sendXml(String xml, String correlationId) {
                         return """
@@ -101,20 +96,14 @@ class MessageServiceTest {
 
         ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
-        MessageService messageService =
-                new MessageService(
-                        marshallingService,
-                        unmarshallingService,
-                        serviceBClient,
-                        correlationIdService,
-                        eventPublisher);
+        MessageService messageService = new MessageService(
+                marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
 
         Message message = new Message();
         message.setContent("Hello Service B");
 
         messageService.sendMessage(message);
 
-        verify(eventPublisher).publishEvent(
-                new MessageProcessedEvent(message));
+        verify(eventPublisher).publishEvent(new MessageProcessedEvent(message));
     }
 }

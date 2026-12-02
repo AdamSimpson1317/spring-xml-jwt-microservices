@@ -1,5 +1,6 @@
 package com.example.service_b.controller;
 
+import com.example.service_b.event.MessageProcessedEvent;
 import com.example.service_b.generated.Message;
 import com.example.service_b.service.XmlMarshallingService;
 import com.example.service_b.service.XmlSchemaValidationService;
@@ -8,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,14 +22,17 @@ public class ServiceBController {
     private final XmlUnmarshallingService xmlUnmarshallingService;
     private final XmlMarshallingService xmlMarshallingService;
     private final XmlSchemaValidationService xmlSchemaValidationService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ServiceBController(
             XmlUnmarshallingService xmlUnmarshallingService,
             XmlMarshallingService xmlMarshallingService,
-            XmlSchemaValidationService xmlSchemaValidationService) {
+            XmlSchemaValidationService xmlSchemaValidationService,
+            ApplicationEventPublisher eventPublisher) {
         this.xmlUnmarshallingService = xmlUnmarshallingService;
         this.xmlMarshallingService = xmlMarshallingService;
         this.xmlSchemaValidationService = xmlSchemaValidationService;
+        this.eventPublisher = eventPublisher;
     }
 
     // Now have actuator doing this, so code is obsolete but
@@ -59,6 +64,8 @@ public class ServiceBController {
         message.setContent("Processed: " + message.getContent());
 
         String responseXml = xmlMarshallingService.marshal(message);
+
+        eventPublisher.publishEvent(new MessageProcessedEvent(message));
 
         return ResponseEntity.ok()
                 .header("X-Correlation-Id", correlationId)

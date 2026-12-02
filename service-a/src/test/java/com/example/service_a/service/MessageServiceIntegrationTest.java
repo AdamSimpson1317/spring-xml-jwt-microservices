@@ -28,8 +28,8 @@ public class MessageServiceIntegrationTest {
         CorrelationIdService correlationIdService = new CorrelationIdService();
         ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
-        MessageService messageService =
-                new MessageService(marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
+        MessageService messageService = new MessageService(
+                marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
 
         Message message = new Message();
         message.setContent("Hello Service B");
