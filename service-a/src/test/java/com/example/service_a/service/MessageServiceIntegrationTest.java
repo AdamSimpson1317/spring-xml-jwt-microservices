@@ -1,12 +1,14 @@
 package com.example.service_a.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
 
 import com.example.service_a.client.ServiceBClient;
 import com.example.service_a.config.RetryConfig;
 import com.example.service_a.generated.Message;
 import java.net.http.HttpClient;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 public class MessageServiceIntegrationTest {
 
@@ -24,9 +26,10 @@ public class MessageServiceIntegrationTest {
                 new ServiceBClient("http://localhost:8081", retryService, HttpClient.newHttpClient(), 5000);
 
         CorrelationIdService correlationIdService = new CorrelationIdService();
+        ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
         MessageService messageService =
-                new MessageService(marshallingService, unmarshallingService, serviceBClient, correlationIdService);
+                new MessageService(marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
 
         Message message = new Message();
         message.setContent("Hello Service B");
