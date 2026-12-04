@@ -13,6 +13,10 @@ public class JitterConfig {
     public JitterGenerator jitterGenerator(@Value("${service-b.retry.jitter-factor}") double jitterFactor) {
 
         return delay -> {
+            if (jitterFactor == 0) {
+                return delay;
+            }
+
             double min = 1.0 - jitterFactor;
             double max = 1.0 + jitterFactor;
 
