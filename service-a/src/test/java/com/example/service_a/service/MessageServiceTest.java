@@ -8,6 +8,7 @@ import com.example.service_a.client.ServiceBClient;
 import com.example.service_a.config.RetryConfig;
 import com.example.service_a.event.MessageProcessedEvent;
 import com.example.service_a.generated.Message;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.net.http.HttpClient;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -47,8 +48,15 @@ class MessageServiceTest {
         CorrelationIdService correlationIdService = new CorrelationIdService();
         ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
+        SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+
         MessageService messageService = new MessageService(
-                marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
+                marshallingService,
+                unmarshallingService,
+                serviceBClient,
+                correlationIdService,
+                eventPublisher,
+                meterRegistry);
 
         Message message = new Message();
         message.setContent("Hello Service B");
@@ -96,8 +104,15 @@ class MessageServiceTest {
 
         ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
+        SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+
         MessageService messageService = new MessageService(
-                marshallingService, unmarshallingService, serviceBClient, correlationIdService, eventPublisher);
+                marshallingService,
+                unmarshallingService,
+                serviceBClient,
+                correlationIdService,
+                eventPublisher,
+                meterRegistry);
 
         Message message = new Message();
         message.setContent("Hello Service B");
